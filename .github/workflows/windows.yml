@@ -1,0 +1,29 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['windows/**', 'docs/**', 'tests/windows/**', '.github/workflows/windows.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Test lesson, API and export behavior
+        run: node --test tests/windows/core.test.mjs tests/player.test.js
+      - name: Compile desktop client and installer
+        run: ./windows/build.ps1
+      - name: Verify installation, startup and removal
+        run: ./tests/windows/setup.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Tongkan-windows-x64
+          if-no-files-found: error
+          path: |
+            out/*-Setup.exe
+            out/SHA256SUMS.txt

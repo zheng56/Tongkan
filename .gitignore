@@ -21,3 +21,4 @@ learning_notes/
 backups/
 session.json
 .envrc
+out/

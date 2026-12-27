@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; connect-src https:; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>同看 · 视频学习助手</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="mark.svg" alt="">同看 <small id="edition">网页体验版</small></div>
+  <nav><button id="desk" class="current">学习空间</button><button id="library">笔记库</button></nav>
+  <button id="settings" class="outline"><i></i> API 设置</button>
+</header>
+<main>
+ <div class="heading"><div><input id="title" aria-label="笔记标题" maxlength="100" placeholder="未命名学习笔记">
+ <button id="source">＋ 添加视频链接</button></div><div class="actions"><button id="fresh">＋ 新建</button><button id="export" class="outline">导出笔记 ↓</button></div></div>
+ <div class="layout">
+ <section class="left">
+  <article class="stage">
+   <div class="screen">
+    <video id="screen" muted autoplay playsinline hidden></video>
+    <div id="welcome"><div class="hero"><b>把看过的，变成学会的。</b><span>播放教程后选择窗口，随时截图、提问和记重点。</span></div></div>
+    <div id="pill"><i></i><span id="status">等待选窗</span> <time id="clock">00:00</time></div>
+   </div>
+   <div class="toolbar"><button class="primary" id="start">▷　选择窗口</button><button id="pause" disabled>暂停</button><button id="mark" disabled>▣　截取重点</button><button id="stop" disabled>结束</button></div>
+  </article>
+  <p id="hint" role="status">只预览你选择的画面，不录制视频。截取的重点保存在本机。</p>
+  <article class="notes"><div class="row"><h2>重点画面 <small id="count">0</small></h2><button id="add">＋ 文字笔记</button></div>
+   <div id="cards"></div>
+  </article>
+ </section>
+ <article class="chat">
+  <div class="row"><h2><span class="spark">✦</span> 学习搭档</h2><label><input type="checkbox" id="read"> 朗读回复</label></div>
+  <div id="messages" aria-live="polite"></div>
+  <div class="composer">
+   <div class="chips"><button id="summary">总结重点</button><button id="skill">提炼 Skill</button><button id="refine">优化笔记</button></div>
+   <div class="input"><textarea id="question" rows="3" aria-label="提问内容" placeholder="问问刚才的步骤，或粘贴字幕…"></textarea>
+   <div class="row"><button id="voice" title="说完后可检查文字再发送">♩ 语音输入</button><button class="primary" id="send">发送 ↑</button></div></div>
+   <label><input type="checkbox" id="images"> 发送关键帧给模型 <span id="imageLimit">· 最多 4 张</span></label>
+   <div id="privacy">提问时会发送当前笔记文字与近期对话，按服务商计费。</div>
+  </div>
+ </article>
+ </div>
+</main>
+<footer><span id="storage">本机自动保存</span><span>同看 · 1.8 Beta</span></footer>
+<dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
+<template id="config">
+ <form>
+ <label>接口地址<input required type="url" name="base" placeholder="https://你的服务商/v1" autocomplete="off"></label>
+ <label>模型 ID<input required name="model" placeholder="填写服务商提供的聊天或视觉模型 ID" maxlength="180"></label>
+ <label>API 密钥<input required type="password" name="key" autocomplete="off" placeholder="只输入你自己的密钥"></label>
+ <p>支持 HTTPS 的 OpenAI Chat Completions 兼容接口。测试只发送一句简短文本，可能计费。仅使用可信服务商。</p>
+ <p id="keyHint"></p><p role="status" id="apiResult"></p>
+ <div class="actions"><button type="button" class="outline" id="forget">清除配置</button><button class="primary">测试并启用</button></div>
+ </form>
+</template>
+</body></html>

@@ -1,10 +1,16 @@
-# 同看 1.7
+# 同看 · 视频学习助手
+
+[网页体验版](https://zheng56.github.io/Tongkan/) · [Windows 版发布页](https://github.com/zheng56/Tongkan/releases) · [Windows 构建及使用说明](windows/README.md)
+
+Windows 和网页体验版支持选择共享窗口、手动截取重点、API 问答、总结与 Skill 提炼、听写、朗读和本机笔记。两个版本均使用个人 API，正文中的 NOCA、Chrome 进度扩展和自动采样说明仅适用于下面的 Mac 版本。
+
+## 同看 1.7 · macOS
 
 同看是一款 macOS 视频学习助手。选择一个窗口，就可以边看边提问，标记重点画面，并导出包含时间链接、截图和 Skill 候选的学习笔记。
 
 ## 快速开始
 
-当前仓库提供 Apple 芯片 Mac 的源代码，需要 macOS 15.2 或更高版本以及含 Swift 编译器的 Xcode 命令行工具。当前没有 Windows 安装包。
+Mac 版需要 Apple 芯片、 macOS 15.2 或更高版本以及含 Swift 编译器的 Xcode 命令行工具。
 
 1. 在仓库根目录运行 `./build.command`。脚本会在 `~/Applications/同看.app` 创建或更新本地签名的应用。
 2. 打开「同看」，点「API」→「新增站点」，填写自选服务商的 HTTPS 地址、模型 ID 和自己的 API 密钥，点「测试并启用」。密钥保存在本机钥匙串。测试和后续请求可能计费。
