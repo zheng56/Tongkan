@@ -1,6 +1,11 @@
 name: Windows desktop
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish this tested beta to GitHub Releases
+        default: false
   push:
     branches: [main]
     paths: ['windows/**', 'docs/**', 'tests/windows/**', '.github/workflows/windows.yml']
@@ -27,3 +32,26 @@ jobs:
           path: |
             out/*-Setup.exe
             out/SHA256SUMS.txt
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'zheng56/Tongkan'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Publish only the two checked files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name Tongkan-windows-x64 --dir out
+          cd out
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create v1.8.0-beta.1 Tongkan-1.8.0-beta.1-win-x64-Setup.exe SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "同看 1.8 Beta 1 · Windows x64" --prerelease --notes-file ../windows/release.md

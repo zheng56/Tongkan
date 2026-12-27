@@ -23,3 +23,5 @@ node --test tests/windows/core.test.mjs tests/player.test.js
 输出位于 `out`。脚本使用固定版本和校验值的 Microsoft WebView2 SDK，通过系统 WebView2 复用网页界面，不随安装包另带 Chromium。SDK 授权与声明随包附上。GitHub Actions 仅在干净的 Windows 环境执行 `tests/windows/setup.ps1`，它会真实安装、检查界面加载和采集 API 是否存在并卸载。实际麦克风、共享窗口及第三方模型仍需真机交互测试。
 
 网页静态资源位于 `docs/`，可在本地用 `python3 -m http.server 8080 --directory docs --bind 127.0.0.1` 启动并访问 http://127.0.0.1:8080/ 。正式环境需要 HTTPS。
+
+发布由维护者手动触发 Windows desktop 工作流并选择 publish。仅主仓库的 main 分支可在构建和安装验证通过后发布预发行版。新版本需同步更新安装脚本及工作流的版本号，保留已有发布记录。
