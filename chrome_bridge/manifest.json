@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "同看 · 视频进度",
+  "version": "1.0.0",
+  "description": "点击后只为当前视频同步标题、链接和播放进度，再点一次停止。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvHlTDqtd41ibn72tLr74Y1VR0OVCxwJ0X827X4NaSeGCsftMC/tK3YbaTy8l2xFEZ0MOUqH7eKihLhs9VWsLKYwUK94dzJA/Kq4o1aQv6ExKRN3rO7+64rSyo2LCDFhJpA3aQ2sg+/c8sL3m3NAq3Ag4R8SY//fpSsJ3QtniHRBeVkkTcd8KfdoVl25QF+gKOFObhyQNOMLf3xZ8fDVsmX/PLPfYri7rxR35rfTX2cnESoPnc9eQ8p/YZIJVwuv4vK7EL4IyTRUaU+gwk2Cmgexyv873nGlVsKgH2XoT2g+8CfZnplSq6UJQQf7wGVdAJQiuCzcaFWB51+yJ9nj92wIDAQAB",
+  "action": {
+    "default_title": "连接这条视频到同看，再点一次断开"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  }
+}
