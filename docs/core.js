@@ -3,10 +3,13 @@ const HISTORY_LIMIT = 6;
 const MAX_PROMPT = 24000;
 const MAX_FRAME = 1280;
 export function endpoint(base) {
-  const url = new URL(base.trim());
+  let url;
+  try { url = new URL(base.trim()); }
+  catch (error) { throw Error("请填写完整接口地址，例如 https://example.com/v1。",{cause:error}); }
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || /sk-/i.test(url.pathname))
     throw Error("请填写 HTTPS 地址，不要在地址中填写密钥或查询参数。");
-  const path = url.pathname.replace(/\/+$/, "") || "/v1";
+  const path = url.pathname.replace(/\/+$/, "").replace(/\/models$/,"") || "/v1";
+  if (/\/(responses|messages)$/.test(path)) throw Error("请选择兼容 Chat Completions 的接口地址。");
   url.pathname = path.endsWith("/chat/completions") ? path : path + "/chat/completions";
   return url.href;
 }
@@ -38,11 +41,32 @@ export function compose(note, question, frames) {
   }
   return [{role:"system",content:intro},{role:"user",content:frames.length ? content : text}];
 }
+export function readResponse(status, body) {
+  let payload;
+  try { payload=JSON.parse(body); }
+  catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    if (status===200) throw Error("接口没有返回 JSON。请填写 API 地址，检查是否误填服务商首页。");
+  }
+  if (status===200 && payload && !payload.error && payload.success!==false) return payload;
+  const details = payload?.error ?? payload;
+  const reason = [details?.code,details?.type,details?.message,typeof details==="string"?details:""].join(" ");
+  let advice="请检查接口地址、模型 ID 与请求格式。";
+  if (status===401 || /invalid.api.key|invalid.token|无效的令牌/i.test(reason))
+    advice="请检查密钥是否完整，以及它是否由当前站点签发。";
+  else if (status===402 || /insufficient.quota|balance|余额不足|额度不足/i.test(reason))
+    advice="请检查服务商的账户余额和密钥额度。";
+  else if (/model.not.found|invalid.model|model_not_available|no.available.channel|模型不存在|无可用渠道|模型不可用/i.test(reason))
+    advice="当前模型不存在或没有可用渠道，请读取本站模型并检查密钥分组。";
+  else if (status===403) advice="访问被拒绝，请确认密钥分组、模型及站点访问权限。";
+  else if (status===404 || status===405) advice="没有找到接口，请核对服务商给出的 API 地址和路径。";
+  else if (status===429) advice="请求过多或额度不足，请稍后再试并检查账户限额。";
+  else if (status>=500) advice="服务商暂时无法处理请求，请稍后重试。";
+  else if (/image|vision|图片/i.test(reason)) advice="该模型可能不支持截图，请改选视觉模型或关闭附图。";
+  throw Error("HTTP "+status+" · "+advice);
+}
 export function decode(status, body) {
-  if (status === 401 || status === 403) throw Error("服务商拒绝访问，请核对密钥和模型权限。");
-  if (status === 429) throw Error("请求过多或额度不足，请核对服务商账单。");
-  if (status !== 200) throw Error("请求失败 HTTP "+status+"，请检查地址、模型以及图片支持。");
-  const reply = JSON.parse(body).choices?.[0];
+  const reply = readResponse(status,body).choices?.[0];
   if (!reply?.message?.content?.trim?.()) throw Error("未收到有效文字，请检查聊天模型与接口格式。");
   return reply.message.content.trim()+(reply.finish_reason==="length"?"\n（回答被模型截断）":"");
 }

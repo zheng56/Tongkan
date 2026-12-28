@@ -46,16 +46,29 @@
  </article>
  </div>
 </main>
-<footer><span id="storage">本机自动保存</span><span>同看 · 1.8 Beta</span></footer>
+<footer><span id="storage">本机自动保存</span><span>同看 · 1.8 Beta 2</span></footer>
 <dialog id="modal"><div class="row"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭">✕</button></div><div id="content"></div></dialog>
 <template id="config">
- <form>
- <label>接口地址<input required type="url" name="base" placeholder="https://你的服务商/v1" autocomplete="off"></label>
- <label>模型 ID<input required name="model" placeholder="填写服务商提供的聊天或视觉模型 ID" maxlength="180"></label>
- <label>API 密钥<input required type="password" name="key" autocomplete="off" placeholder="只输入你自己的密钥"></label>
- <p>支持 HTTPS 的 OpenAI Chat Completions 兼容接口。测试只发送一句简短文本，可能计费。仅使用可信服务商。</p>
- <p id="keyHint"></p><p role="status" id="apiResult"></p>
- <div class="actions"><button type="button" class="outline" id="forget">清除配置</button><button class="primary">测试并启用</button></div>
+ <form id="apiForm" autocomplete="off">
+   <section class="connection">
+    <label for="provider">1　选择 API 站点</label>
+    <select id="provider"><option value="comfly">Comfly 中转站</option><option value="custom">自定义 · 其他兼容站点</option></select>
+    <label>接口地址<input required type="url" name="base" placeholder="https://你的服务商/v1" spellcheck="false"></label>
+    <label>API 密钥<input type="password" name="key" autocomplete="off" placeholder="粘贴本站的 API 密钥"></label>
+    <button id="fetchModels" type="button" class="outline">读取本站模型</button>
+    <p id="keyHint"></p>
+   </section>
+   <section class="catalog">
+    <label for="searchModel">2　按品牌选择模型</label>
+    <input id="searchModel" type="search" placeholder="搜索全部品牌或型号，如 千问、Kimi、6.3">
+    <div class="modelTools"><span id="catalogSource"></span><label><input type="checkbox" id="vision"> 仅看可附图</label></div>
+    <div class="picker"><div id="brands" aria-label="品牌"></div><div id="results" aria-label="模型列表"></div></div>
+   </section>
+   <section class="selected">
+    <label>3　模型 ID<input name="model" required maxlength="180" spellcheck="false" placeholder="点选型号自动填入，也可以手填"></label>
+    <p id="apiResult" role="status"></p>
+    <div class="actions"><button type="button" class="outline" id="forget">清除配置</button><button type="submit" class="primary">测试并启用</button></div>
+   </section>
  </form>
 </template>
 </body></html>

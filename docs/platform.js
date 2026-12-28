@@ -1,5 +1,5 @@
-import {decode} from "./core.js";
-const bridge = location.origin === "https://tongkan.local" && globalThis.chrome?.webview;
+import {decode,readResponse} from "./core.js";
+const bridge = globalThis.location?.origin === "https://tongkan.local" && globalThis.chrome?.webview;
 export const desktop = Boolean(bridge);
 const WAIT_MS = 90000;
 const pending = new Map();
@@ -21,25 +21,33 @@ if (bridge) bridge.addEventListener("message",event=>{
   pending.delete(msg.id);
 });
 export async function ask(config,messages,signal) {
-  const body = JSON.stringify({model:config.model,stream:false,messages});
+  const body=JSON.stringify({model:config.model,stream:false,messages});
+  const result=await request(config,body,signal);
+  return decode(result.status,result.body);
+}
+export async function listModels(config,signal) {
+  const url=config.url.replace(/\/chat\/completions$/,"/models");
+  const result=await request({...config,url},undefined,signal);
+  return readResponse(result.status,result.body);
+}
+async function request(config,body,signal) {
   if (desktop) {
     const cancel = ()=>bridge.postMessage({action:"cancel"});
     signal.addEventListener("abort",cancel,{once:true});
     try {
-      const result = await native("chat",{url:config.url,key:config.key,body});
-      return decode(result.status,result.body);
+      return await native(body?"chat":"models",{url:config.url,key:config.key,body});
     } finally {signal.removeEventListener("abort",cancel);}
   }
   let reply;
   try {
-    reply = await fetch(config.url,{method:"POST",redirect:"error",credentials:"omit",cache:"no-store",
+    reply = await fetch(config.url,{method:body?"POST":"GET",redirect:"error",credentials:"omit",cache:"no-store",
       signal:AbortSignal.any([signal,AbortSignal.timeout(WAIT_MS)]),
       headers:{"Authorization":"Bearer "+config.key,"Content-Type":"application/json"},body});
   } catch (error) {
     if (error.name==="TimeoutError") throw Error("等待超过 90 秒，请重试。");
     throw Error("网页无法直连，请检查网络和服务商的跨域设置，或使用 Windows 版。");
   }
-  return decode(reply.status,await reply.text());
+  return {status:reply.status,body:await reply.text()};
 }
 export function speak(text) {
   if (desktop) return bridge.postMessage({action:"speak",text});

@@ -64,7 +64,12 @@ internal sealed class StudyWindow : Form
     private async void SmokeTest(object sender, CoreWebView2NavigationCompletedEventArgs args)
     {
         const string verify = "document.querySelector('#edition')?.textContent==='Windows' && " +
-            "!!document.querySelector('#messages p') && typeof navigator.mediaDevices?.getDisplayMedia==='function'";
+            "!!document.querySelector('#messages p') && typeof navigator.mediaDevices?.getDisplayMedia==='function' && " +
+            "(()=>{ document.querySelector('#settings').click(); " +
+            "const brands = [...document.querySelectorAll('#brands button')]; " +
+            "brands.find(b=>b.textContent==='DeepSeek').click(); " +
+            "const row=document.querySelector('#results button'); row.click(); " +
+            "return row.dataset.id.startsWith('deepseek') && document.querySelector('[name=model]').value===row.dataset.id; })()";
         try
         {
             if (args.IsSuccess && await view.CoreWebView2.ExecuteScriptAsync(verify) == "true") ExitCode = 0;
@@ -84,6 +89,8 @@ internal sealed class StudyWindow : Form
             action = msg["action"];
             switch (action)
             {
+                case "models":
+                    Reply(id, await client.SendAsync(msg["url"],msg["key"],null)); break;
                 case "chat":
                     Reply(id, await client.SendAsync(msg["url"],msg["key"],msg["body"])); break;
                 case "cancel": client.Cancel(); break;
@@ -95,11 +102,30 @@ internal sealed class StudyWindow : Form
         catch (Exception error)
         {
             System.Diagnostics.Trace.WriteLine(error.GetType().Name);
-            var reason = action == "chat" ? "连接失败或超时，请检查接口和网络。" :
+            var reason = action == "chat" || action == "models" ? ConnectionIssue(error) :
                 "请检查麦克风和 Windows 中文语音包，或在输入框用 Win + H。";
             Reply(id,new { error = reason });
         }
     }
+    private static string ConnectionIssue(Exception error)
+    {
+        if (error is OperationCanceledException) return "请求已取消或等待超时，请检查网络。";
+        if (error is ArgumentException || error is FormatException) return "请核对接口地址和密钥格式。";
+        for (var cause = error; cause != null; cause = cause.InnerException)
+        {
+            if (!(cause is System.Net.WebException web)) continue;
+            switch (web.Status)
+            {
+                case System.Net.WebExceptionStatus.NameResolutionFailure:
+                    return "没有找到服务商域名，请检查接口地址和网络。";
+                case System.Net.WebExceptionStatus.TrustFailure:
+                case System.Net.WebExceptionStatus.SecureChannelFailure:
+                    return "HTTPS 验证失败，请检查系统时间、证书和代理。";
+            }
+        }
+        return "无法连接服务商，请检查接口地址、代理和网络。";
+    }
+
     private void Reply(string id, object result)
     {
         if (IsDisposed || view.IsDisposed || view.CoreWebView2 == null) return;

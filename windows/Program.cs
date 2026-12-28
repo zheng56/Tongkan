@@ -2,7 +2,8 @@ using System;
 using System.Reflection;
 using System.Windows.Forms;
 using System.Runtime.InteropServices;
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
+[assembly: AssemblyVersion("1.8.0.2")]
 [assembly: AssemblyProduct("同看")]
 [assembly: AssemblyDescription("同看 · 视频学习助手")]
 internal static class Program

@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId=TongkanDesktop
 AppName=同看
-AppVersion=1.8.0-beta.1
+AppVersion=1.8.0-beta.2
 AppPublisher=Tongkan
 AppPublisherURL=https://github.com/zheng56/Tongkan
 DefaultDirName={localappdata}\Programs\Tongkan
@@ -12,7 +12,7 @@ MinVersion=10.0.19041
 DisableProgramGroupPage=yes
 UninstallDisplayIcon={app}\Tongkan.exe
 OutputDir=..\out
-OutputBaseFilename=Tongkan-1.8.0-beta.1-win-x64-Setup
+OutputBaseFilename=Tongkan-1.8.0-beta.2-win-x64-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

@@ -1,7 +1,8 @@
+import {configure} from "./settings.js";
 import {capture,duration,compose,tasks,IMAGE_LIMIT} from "./core.js";
 import {openLibrary,newNote,htmlNote} from "./storage.js";
 import {ask,desktop,dictate,speak} from "./platform.js";
-import {$,element,hint,modal,edit,configure,renderCards} from "./ui.js";
+import {$,element,hint,modal,edit,renderCards} from "./ui.js";
 
 const session={note:newNote(),db:null,api:null,stream:null,started:0,paused:false,selecting:false,
   voice:null,request:null,previous:null,voiceId:0,dirty:false};
@@ -93,8 +94,10 @@ function chat() {
 function setApi(api) {
   session.api=api;
   $("images").checked=false;
+  $("images").disabled=api?.vision===false;
+  $("imageLimit").textContent=api?.vision===false?"· 当前型号仅文字":"· 最多 "+IMAGE_LIMIT+" 张";
   sync();
-  hint(api?"已连接 "+api.model+"。图片能力需另行确认。":"当前会话的 API 已清除。");
+  hint(api?"已连接 "+api.model+(api.vision===false?" · 该型号标记为仅文字。":" · 已通过文字测试。"):"当前会话的 API 已清除。");
 }
 function framesFor(task) {
   if (!$("images").checked) return [];

@@ -1,5 +1,3 @@
-import {endpoint} from "./core.js";
-import {ask,desktop} from "./platform.js";
 export const $ = id=>document.getElementById(id);
 export function element(tag,text,cls="") {
   const item = document.createElement(tag);
@@ -35,33 +33,6 @@ export function edit(label,value,save,url=false) {
   };
   modal(label).append(form);
   input.focus();
-}
-export function configure(current,apply) {
-  const container = modal("API 设置");
-  container.append($("config").content.cloneNode(true));
-  const form = container.querySelector("form");
-  const fields = form.elements;
-  const status = $("apiResult");
-  fields.base.value = current?.url || "";
-  fields.model.value = current?.model || "";
-  $("keyHint").textContent = "密钥仅当前会话有效，关闭后需重新填写。"+(desktop?"":"服务商需支持浏览器跨域请求。");
-  $("forget").onclick = ()=>{apply(null);$("modal").close();};
-  const controller = new AbortController();
-  $("modal").addEventListener("close",()=>controller.abort(),{once:true});
-  form.onsubmit = async event=>{
-    event.preventDefault();
-    try {
-      const config = {url:endpoint(fields.base.value),model:fields.model.value.trim(),key:fields.key.value.trim()};
-      if (!config.model || !config.key || /\s/.test(config.key)) throw Error("请检查模型 ID 与密钥。");
-      Array.from(fields).forEach(item=>item.disabled=true);
-      status.textContent="正在发送测试…";
-      await ask(config,[{role:"user",content:"Reply only OK"}],controller.signal);
-      if (!controller.signal.aborted) { apply(config); $("modal").close(); }
-    } catch(error) {
-      status.textContent=error.message;
-      Array.from(fields).forEach(item=>item.disabled=false);
-    }
-  };
 }
 export function renderCards(cards,save) {
   $("count").textContent=cards.length;

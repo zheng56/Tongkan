@@ -8,7 +8,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['windows/**', 'docs/**', 'tests/windows/**', '.github/workflows/windows.yml']
+    paths: ['comfly_pricing.json', 'tools/model-snapshot.mjs', 'windows/**', 'docs/**', 'tests/windows/**', '.github/workflows/windows.yml']
 permissions:
   contents: read
 jobs:
@@ -20,7 +20,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Test lesson, API and export behavior
-        run: node --test tests/windows/core.test.mjs tests/player.test.js
+        run: |
+          node tools/model-snapshot.mjs --check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --test tests/windows/core.test.mjs tests/windows/models.test.mjs tests/player.test.js
       - name: Compile desktop client and installer
         run: ./windows/build.ps1
       - name: Verify installation, startup and removal
@@ -53,5 +56,5 @@ jobs:
           cd out
           sha256sum -c SHA256SUMS.txt
           cat SHA256SUMS.txt
-          gh release create v1.8.0-beta.1 Tongkan-1.8.0-beta.1-win-x64-Setup.exe SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --title "同看 1.8 Beta 1 · Windows x64" --prerelease --notes-file ../windows/release.md
+          gh release create v1.8.0-beta.2 Tongkan-1.8.0-beta.2-win-x64-Setup.exe SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --title "同看 1.8 Beta 2 · Windows x64" --prerelease --notes-file ../windows/release.md
